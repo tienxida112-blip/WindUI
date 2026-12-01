@@ -6,7 +6,7 @@ local UserInputService = cloneref(game:GetService("UserInputService"))
 local Mouse = cloneref(game:GetService("Players")).LocalPlayer:GetMouse()
 local Camera = cloneref(game:GetService("Workspace")).CurrentCamera
 
-local Creator = require("../modules/Creator")
+local Creator = require("../core/Creator")
 local New = Creator.New
 local Tween = Creator.Tween
 

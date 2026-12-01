@@ -1,6 +1,6 @@
 -- Credits: Fluent - Dawid
 
-local Creator = require("../../modules/Creator")
+local Creator = require("../../core/Creator")
 local AcrylicBlur = require("./Blur")
 
 local New = Creator.New

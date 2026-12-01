@@ -12,7 +12,7 @@ local CurrentCamera = workspace.CurrentCamera
 
 local CreateInput = require("./Input").New
 
-local Creator = require("../../modules/Creator")
+local Creator = require("../../core/Creator")
 local New = Creator.New
 local Tween = Creator.Tween
 

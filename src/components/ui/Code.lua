@@ -1,10 +1,10 @@
 local Code = {}
 
-local Creator = require("../../modules/Creator")
+local Creator = require("../../core/Creator")
 local New = Creator.New
 local Tween = Creator.Tween
 
-local Highlighter = require("../../modules/Highlighter")
+local Highlighter = require("../../core/Highlighter")
 
 function Code.New(Code, Window, Parent, Callback, UIScale)
 	local CodeModule = {

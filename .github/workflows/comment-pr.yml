@@ -55,7 +55,7 @@ jobs:
                             "</details>"
                           )
                         } else {
-                          body.push("ℹ️ <strong>main_example.lua</strong> uses a custom loadstring and was not modified.")
+                          body.push("ℹ️ <strong>examples/demo.client.lua</strong> uses a custom loadstring and was not modified.")
                         }
                       } else {
                         body = [

@@ -4,7 +4,7 @@ end)
 
 local UserInputService = cloneref(game:GetService("UserInputService"))
 
-local Creator = require("../modules/Creator")
+local Creator = require("../core/Creator")
 local New = Creator.New
 
 local Element = {}

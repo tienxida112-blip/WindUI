@@ -10,9 +10,9 @@ local Players = cloneref(game:GetService("Players"))
 
 local CurrentCamera = workspace.CurrentCamera
 
-local Acrylic = require("../../utils/Acrylic/Init")
+local Acrylic = require("../../utils/acrylic/Init")
 
-local Creator = require("../../modules/Creator")
+local Creator = require("../../core/Creator")
 local New = Creator.New
 local Tween = Creator.Tween
 

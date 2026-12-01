@@ -15,7 +15,6 @@ dist-ssr
 .env.example
 
 sourcemap.json
-src/server/
 
 build/.init.lua
 
