@@ -7,39 +7,10 @@ local Tween = Creator.Tween
 local UserInputService = game:GetService("UserInputService")
 
 function Toggle.New(Value, Icon, IconSize, Parent, Callback, NewElement, Config)
-	local Toggle = {
-		GlassSpritesheet = {
-			Id = "rbxassetid://77297718671545",
-			MirroredId = "rbxassetid://92258969882244",
-			Size = Vector2.new(102, 128),
-			Total = 80,
-			Cols = 10,
-		},
-	}
-
-	function Toggle:GetGlassFrame(T: number): (string, Vector2, Vector2)
-		local S = Toggle.GlassSpritesheet
-		local Frame: number
-
-		if T <= 0.4 then
-			Frame = math.floor((T / 0.4) * (S.Total - 1))
-		elseif T < 0.6 then
-			Frame = S.Total - 1
-		else
-			Frame = math.floor(((T - 0.6) / 0.4) * (S.Total - 1))
-		end
-
-		Frame = math.clamp(Frame, 0, S.Total - 1)
-
-		local Mirrored = T >= 0.6
-		if Mirrored then
-			Frame = (S.Total - 1) - Frame
-		end
-
-		local Id = Mirrored and S.MirroredId or S.Id
-
-		return Id, S.Size, Vector2.new((Frame % S.Cols) * S.Size.X, math.floor(Frame / S.Cols) * S.Size.Y)
-	end
+	-- NOTE: the knob uses a flat, fully-opaque fill. Liquid glass was removed
+	-- from element internals (toggle/slider knobs) — glass stays on chrome
+	-- like buttons, windows and borders only.
+	local Toggle = {}
 
 	local Radius = 24 / 2
 	local IconToggleFrame
@@ -119,14 +90,6 @@ function Toggle.New(Value, Icon, IconSize, Parent, Callback, NewElement, Config)
 					Name = "Highlight",
 					BackgroundTransparency = 1,
 				}, {
-					Creator.NewRoundFrame(9999, "SquircleGlass", {
-						Size = UDim2.new(1, 1, 1, 1),
-						ImageColor3 = Color3.new(1, 1, 1),
-						Name = "SquircleGlass",
-						ImageTransparency = 0.5,
-						AnchorPoint = Vector2.new(0.5, 0.5),
-						Position = UDim2.new(0.5, 0, 0.5, 0),
-					}),
 					Creator.NewRoundFrame(Radius, "Squircle", {
 						Size = UDim2.new(1, 0, 1, 0),
 						Name = "GlassBackground",
@@ -136,22 +99,6 @@ function Toggle.New(Value, Icon, IconSize, Parent, Callback, NewElement, Config)
 						},
 						ZIndex = -1,
 					}),
-					New("ImageLabel", {
-						Size = UDim2.new(1, 0, 1, 0),
-						BackgroundTransparency = 1,
-						Name = "Glass",
-						ImageTransparency = 0,
-					}, {
-						New("UICorner", {
-							CornerRadius = UDim.new(1, 0),
-						}),
-					}),
-					--[[Creator.NewRoundFrame(Radius, "Glass-1.4", {
-						Size = UDim2.new(1, 0, 1, 0),
-						ImageColor3 = Color3.new(1, 1, 1),
-						Name = "Highlight",
-						ImageTransparency = 0.3,
-					}),]]
 					Creator.NewRoundFrame(Radius, "Squircle", {
 						Size = UDim2.new(1, 0, 1, 0),
 						Name = "BarOverlay",
@@ -185,88 +132,32 @@ function Toggle.New(Value, Icon, IconSize, Parent, Callback, NewElement, Config)
 
 	function Toggle:Set(Toggled, isCallback, isAnim)
 		if not isAnim then
-			if Toggled then
-				Tween(ToggleFrame.Frame, 0.35, {
-					Position = UDim2.new(0, ToggleWidth - FrameWidth - 2, 0.5, 0),
-				}, Enum.EasingStyle.Back, Enum.EasingDirection.Out):Play()
-				Creator.SetThemeTag(ToggleFrame.Frame.Bar.Highlight.Glass, { ImageColor3 = "Toggle" }, 0.15)
-
-				Tween(
-					ToggleFrame.Frame.Bar.Highlight.Glass,
-					0.15,
-					{ ImageTransparency = 0 },
-					Enum.EasingStyle.Quint,
-					Enum.EasingDirection.Out
-				):Play()
-			else
-				Tween(ToggleFrame.Frame, 0.35, {
-					Position = UDim2.new(0, 2, 0.5, 0),
-				}, Enum.EasingStyle.Back, Enum.EasingDirection.Out):Play()
-				Creator.SetThemeTag(ToggleFrame.Frame.Bar.Highlight.Glass, { ImageColor3 = "Text" }, 0.15)
-				Tween(
-					ToggleFrame.Frame.Bar.Highlight.Glass,
-					0.15,
-					{ ImageTransparency = 0.85 },
-					Enum.EasingStyle.Quint,
-					Enum.EasingDirection.Out
-				):Play()
-			end
+			Tween(ToggleFrame.Frame, 0.35, {
+				Position = UDim2.new(0, Toggled and (ToggleWidth - FrameWidth - 2) or 2, 0.5, 0),
+			}, Enum.EasingStyle.Back, Enum.EasingDirection.Out):Play()
 		else
-			if Toggled then
-				ToggleFrame.Frame.Position = UDim2.new(0, ToggleWidth - FrameWidth - 2, 0.5, 0)
-			else
-				ToggleFrame.Frame.Position = UDim2.new(0, 2, 0.5, 0)
-			end
+			ToggleFrame.Frame.Position = UDim2.new(0, Toggled and (ToggleWidth - FrameWidth - 2) or 2, 0.5, 0)
 		end
 
 		if Toggled then
 			Tween(ToggleFrame.Layer, 0.1, {
 				ImageTransparency = 0,
 			}):Play()
-			Creator.SetThemeTag(ToggleFrame.Frame.Bar.Highlight.Glass, { ImageColor3 = "Toggle" }, 0.1)
-			Tween(
-				ToggleFrame.Frame.Bar.Highlight.Glass,
-				0.1,
-				{ ImageTransparency = 0 },
-				Enum.EasingStyle.Quint,
-				Enum.EasingDirection.Out
-			):Play()
 
 			if IconToggleFrame then
 				Tween(IconToggleFrame, 0.1, {
 					ImageTransparency = 0,
 				}):Play()
 			end
-
-			local Id, RectSize, RectOffset = Toggle:GetGlassFrame(1)
-
-			ToggleFrame.Frame.Bar.Highlight.Glass.Image = Id
-			ToggleFrame.Frame.Bar.Highlight.Glass.ImageRectSize = RectSize
-			ToggleFrame.Frame.Bar.Highlight.Glass.ImageRectOffset = RectOffset
 		else
 			Tween(ToggleFrame.Layer, 0.1, {
 				ImageTransparency = 1,
 			}):Play()
-			Creator.SetThemeTag(ToggleFrame.Frame.Bar.Highlight.Glass, { ImageColor3 = "Text" }, 0.1)
-			Tween(
-				ToggleFrame.Frame.Bar.Highlight.Glass,
-				0.1,
-				{ ImageTransparency = 0.85 },
-				Enum.EasingStyle.Quint,
-				Enum.EasingDirection.Out
-			):Play()
-
 			if IconToggleFrame then
 				Tween(IconToggleFrame, 0.1, {
 					ImageTransparency = 1,
 				}):Play()
 			end
-
-			local Id, RectSize, RectOffset = Toggle:GetGlassFrame(0)
-
-			ToggleFrame.Frame.Bar.Highlight.Glass.Image = Id
-			ToggleFrame.Frame.Bar.Highlight.Glass.ImageRectSize = RectSize
-			ToggleFrame.Frame.Bar.Highlight.Glass.ImageRectOffset = RectOffset
 		end
 
 		isCallback = isCallback ~= false
@@ -330,13 +221,6 @@ function Toggle.New(Value, Icon, IconSize, Parent, Callback, NewElement, Config)
 
 				local mouseDelta = inputChanged.Position.X - startMouseX
 				local newX = math.max(2, math.min(startFrameX + mouseDelta, ToggleWidth - FrameWidth - 2))
-
-				local Percent = math.clamp((newX - 2) / (ToggleWidth - FrameWidth - 4), 0, 1)
-
-				local Id, RectSize, RectOffset = Toggle:GetGlassFrame(Percent)
-				ToggleFrame.Frame.Bar.Highlight.Glass.Image = Id
-				ToggleFrame.Frame.Bar.Highlight.Glass.ImageRectSize = RectSize
-				ToggleFrame.Frame.Bar.Highlight.Glass.ImageRectOffset = RectOffset
 
 				Tween(ToggleFrame.Frame, 0.12, {
 					Position = UDim2.new(0, newX, 0.5, 0),

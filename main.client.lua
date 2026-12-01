@@ -395,6 +395,40 @@ do
 
 	OverviewTab:Space()
 
+	-- */  Notice (new)  /* --
+	local NoticeSection = OverviewTab:Section({
+		Title = "Notice Element",
+		Desc = "Inline alerts with variants",
+	})
+
+	NoticeSection:Notice({
+		Title = "Heads up!",
+		Desc = "This is an info notice. It tells the user something useful without interrupting them.",
+		Variant = "Info",
+	})
+	NoticeSection:Notice({
+		Title = "Update installed",
+		Desc = "Your configuration was saved successfully.",
+		Variant = "Success",
+		Callback = function()
+			print("Notice clicked")
+		end,
+	})
+	NoticeSection:Notice({
+		Title = "Careful",
+		Desc = "This action will overwrite your existing config.",
+		Variant = "Warning",
+		Dismissible = true,
+		OnDismiss = function()
+			print("Warning dismissed")
+		end,
+	})
+	NoticeSection:Notice({
+		Title = "Something failed",
+		Desc = "Could not reach the API. Please try again later.",
+		Variant = "Danger",
+	})
+
 	local OverviewGroup3 = OverviewTab:Group({})
 
 	local OverviewSection1 = OverviewGroup3:Section({

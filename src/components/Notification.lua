@@ -65,7 +65,8 @@ function NotificationModule.New(Config)
         Notification.CanClose = true
     end--]]
 	NotificationModule.NotificationIndex = NotificationModule.NotificationIndex + 1
-	NotificationModule.Notifications[NotificationModule.NotificationIndex] = Notification
+	local NotificationKey = NotificationModule.NotificationIndex
+	NotificationModule.Notifications[NotificationKey] = Notification
 
 	-- local UIStroke = New("UIStroke", {
 	--     ThemeTag = {
@@ -271,6 +272,9 @@ function NotificationModule.New(Config)
 	function Notification:Close()
 		if not Notification.Closed then
 			Notification.Closed = true
+			-- Untrack from the registry so closed notifications don't pile up.
+			NotificationModule.Notifications[NotificationKey] = nil
+
 			Tween(
 				MainContainer,
 				0.45,
@@ -279,8 +283,15 @@ function NotificationModule.New(Config)
 				Enum.EasingDirection.Out
 			):Play()
 			Tween(Main, 0.55, { Position = UDim2.new(2, 0, 1, 0) }, Enum.EasingStyle.Quint, Enum.EasingDirection.Out):Play()
-			task.wait(0.45)
-			MainContainer:Destroy()
+
+			-- Destroy off-thread so the caller isn't blocked for the
+			-- animation's duration.
+			task.spawn(function()
+				task.wait(0.45)
+				if MainContainer then
+					MainContainer:Destroy()
+				end
+			end)
 		end
 	end
 

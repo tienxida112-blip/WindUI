@@ -2,6 +2,7 @@ return { -- lucide
 	Tab = "table-of-contents",
 	Paragraph = "type",
 	Button = "square-mouse-pointer",
+	Notice = "info",
 	Toggle = "toggle-right",
 	Slider = "sliders-horizontal",
 	Keybind = "command",

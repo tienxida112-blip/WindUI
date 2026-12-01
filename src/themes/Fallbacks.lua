@@ -124,7 +124,9 @@ return function(Creator)
 		LabelBackground = "White",
 		LabelBackgroundTransparency = 0.95,
 
-		ViewportBackground = "ElementBackground",
-		ViewportBackgroundTransparency = "ElementBackgroundTransparency",
+		-- Keep the classic translucent element look behind Viewport elements
+		-- as well (NewElements must not swap element backgrounds).
+		ViewportBackground = "Text",
+		ViewportBackgroundTransparency = 0.93,
 	}
 end

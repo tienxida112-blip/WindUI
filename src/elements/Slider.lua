@@ -150,11 +150,14 @@ function Element:New(Config)
 				},
 				Name = "Thumb",
 			}, {
-				Creator.NewRoundFrame(999, "SquircleGlass", {
-					Size = UDim2.new(1, 0, 1, 0),
+				-- Flat subtle highlight on the thumb (no liquid glass on slider knobs).
+				Creator.NewRoundFrame(999, "Squircle", {
+					Size = UDim2.new(0.85, 0, 0.85, 0),
 					ImageColor3 = Color3.new(1, 1, 1),
 					Name = "Highlight",
-					ImageTransparency = 0.5,
+					ImageTransparency = 0.82,
+					AnchorPoint = Vector2.new(0.5, 0.5),
+					Position = UDim2.new(0.5, 0, 0.5, 0),
 				}),
 			}),
 		}),

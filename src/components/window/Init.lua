@@ -58,7 +58,11 @@ return function(Config)
 		ScrollBarEnabled = Config.ScrollBarEnabled or false,
 		SideBarWidth = Config.SideBarWidth or 200,
 		Acrylic = Config.Acrylic or false,
-		NewElements = Config.NewElements or false,
+		-- NewElements (better spacing/shapes) is enabled by default. It no longer
+		-- swaps the element row background for the solid `ElementBackground` theme
+		-- color: elements keep the classic translucent `Text` background. Set
+		-- `NewElements = false` in the window config to opt out entirely.
+		NewElements = Config.NewElements ~= false,
 		IgnoreAlerts = Config.IgnoreAlerts or false,
 		HidePanelBackground = Config.HidePanelBackground or false,
 		AutoScale = Config.AutoScale ~= false,
@@ -151,8 +155,12 @@ return function(Config)
 		Window.AcrylicPaint = AcrylicPaint
 	end
 
+	-- Touch-first devices need bigger invisible hit areas; fingers are
+	-- imprecise, so touch-only layouts get enlarged grab zones.
+	local IsTouchOnly = UserInputService.TouchEnabled and not UserInputService.KeyboardEnabled
+
 	local ResizeHandle = New("Frame", {
-		Size = UDim2.new(0, 32, 0, 32),
+		Size = UDim2.new(0, IsTouchOnly and 48 or 32, 0, IsTouchOnly and 48 or 32),
 		Position = UDim2.new(1, 0, 1, 0),
 		AnchorPoint = Vector2.new(0.5, 0.5),
 		BackgroundTransparency = 1,
@@ -663,7 +671,7 @@ return function(Config)
 		AnchorPoint = Vector2.new(0.5, 0),
 	}, {
 		New("TextButton", {
-			Size = UDim2.new(1, 12, 1, 12),
+			Size = UDim2.new(1, IsTouchOnly and 80 or 12, 1, IsTouchOnly and 40 or 12),
 			BackgroundTransparency = 1,
 			Position = UDim2.new(0.5, 0, 0.5, 0),
 			AnchorPoint = Vector2.new(0.5, 0.5),
@@ -962,7 +970,8 @@ return function(Config)
 		)
 
 		local ButtonContainer = New("Frame", {
-			Size = Window.Topbar.ButtonsType ~= "Default" and UDim2.new(0, 24, 0, 24)
+			Size = Window.Topbar.ButtonsType ~= "Default"
+					and UDim2.new(0, IsTouchOnly and 32 or 24, 0, IsTouchOnly and 32 or 24)
 				or UDim2.new(0, Window.Topbar.Height - 16, 0, Window.Topbar.Height - 16),
 			BackgroundTransparency = 1,
 			Parent = Window.UIElements.Main.Main.Topbar.Right,
@@ -1612,32 +1621,94 @@ return function(Config)
 		Window.CurrentConfig = ConfigModule
 	end
 
-	do
-		local Margin = 40
-		local ViewportSize = CurrentCamera.ViewportSize
+	-- Computes the UIScale the window should use for the *current* viewport.
+	-- Re-applied automatically when the viewport changes (device rotation,
+	-- window resizes on PC) so the window never overflows small screens.
+	local AutoScaleGeneration = 0
+
+	local function UpdateAutoScale()
+		if Window.IsFullscreen or not Window.AutoScale or Window.Destroyed then
+			return
+		end
+
+		local camera = workspace.CurrentCamera or CurrentCamera
+		local ViewportSize = camera and camera.ViewportSize or Vector2.new(1920, 1080)
+
+		-- Responsive margin: tighter on tiny screens, 40px on desktop.
+		local Margin = math.clamp(math.floor(math.min(ViewportSize.X, ViewportSize.Y) * 0.05), 10, 40)
+
 		local WindowSize = Vector2.new(Window.Size.X.Offset, Window.Size.Y.Offset)
 
-		if not Window.IsFullscreen and Window.AutoScale then
-			local AvailableWidth = ViewportSize.X - (Margin * 2)
-			local AvailableHeight = ViewportSize.Y - (Margin * 2)
+		local AvailableWidth = ViewportSize.X - (Margin * 2)
+		local AvailableHeight = ViewportSize.Y - (Margin * 2)
 
-			local ScaleX = AvailableWidth / WindowSize.X
-			local ScaleY = AvailableHeight / WindowSize.Y
+		local ScaleX = AvailableWidth / WindowSize.X
+		local ScaleY = AvailableHeight / WindowSize.Y
 
-			local RequiredScale = math.min(ScaleX, ScaleY)
+		local RequiredScale = math.min(ScaleX, ScaleY)
 
-			local MinScale = 0.3
-			local MaxScale = 1.0
+		local MinScale = 0.3
+		local MaxScale = 1.0
 
-			local FinalScale = math.clamp(RequiredScale, MinScale, MaxScale)
+		local FinalScale = math.clamp(RequiredScale, MinScale, MaxScale)
 
-			local CurrentScale = Window:GetUIScale() or 1
-			local Tolerance = 0.05
+		local CurrentScale = Window:GetUIScale() or 1
+		local Tolerance = 0.05
 
-			if math.abs(FinalScale - CurrentScale) > Tolerance then
-				Window:SetUIScale(FinalScale)
+		if math.abs(FinalScale - CurrentScale) > Tolerance then
+			Window:SetUIScale(FinalScale)
+		end
+	end
+
+	local function ScheduleAutoScale()
+		AutoScaleGeneration += 1
+		local generation = AutoScaleGeneration
+
+		task.delay(0.1, function()
+			-- Only the latest scheduled update runs (debounce).
+			if generation ~= AutoScaleGeneration or Window.Destroyed then
+				return
+			end
+
+			UpdateAutoScale()
+		end)
+	end
+
+	UpdateAutoScale()
+
+	do
+		local viewportConnection = nil
+
+		local function bindViewportSignal()
+			if Window.Destroyed then
+				return
+			end
+
+			if viewportConnection then
+				viewportConnection:Disconnect()
+				viewportConnection = nil
+			end
+
+			local camera = workspace.CurrentCamera or CurrentCamera
+			if camera then
+				viewportConnection = camera:GetPropertyChangedSignal("ViewportSize"):Connect(function()
+					if Window.Destroyed and viewportConnection then
+						viewportConnection:Disconnect()
+						viewportConnection = nil
+						return
+					end
+
+					ScheduleAutoScale()
+				end)
 			end
 		end
+
+		bindViewportSignal()
+
+		Creator.AddSignal(workspace:GetPropertyChangedSignal("CurrentCamera"), function()
+			bindViewportSignal()
+			ScheduleAutoScale()
+		end)
 	end
 
 	if Window.OpenButtonMain and Window.OpenButtonMain.Button then
@@ -2059,9 +2130,9 @@ return function(Config)
 					math.clamp(newSize.Y.Offset, Window.MinSize.Y, Window.MaxSize.Y)
 				)
 
-				Tween(Window.UIElements.Main, 0.08, {
-					Size = newSize,
-				}, Enum.EasingStyle.Quad, Enum.EasingDirection.Out):Play()
+				-- Set the size directly while resizing; creating a tween on every
+				-- input frame is wasteful and makes resizing feel laggy.
+				Window.UIElements.Main.Size = newSize
 
 				Window.Size = newSize
 			end

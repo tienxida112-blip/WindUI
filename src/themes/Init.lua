@@ -376,5 +376,86 @@ return function(WindUI, Creator)
 
 			Icon = Color3.fromHex("#ffffff"),
 		},
+
+		CatppuccinMocha = {
+			Name = "Catppuccin Mocha",
+
+			Accent = Color3.fromHex("#242438"),
+			Dialog = Color3.fromHex("#181825"),
+			Text = Color3.fromHex("#cdd6f4"),
+			Placeholder = Color3.fromHex("#6c7086"),
+			Background = Color3.fromHex("#1e1e2e"),
+			Button = Color3.fromHex("#45475a"),
+			Icon = Color3.fromHex("#a6adc8"),
+
+			Toggle = Color3.fromHex("#a6e3a1"),
+			Slider = Color3.fromHex("#89b4fa"),
+			Checkbox = Color3.fromHex("#89b4fa"),
+			Primary = Color3.fromHex("#89b4fa"),
+			SliderIcon = Color3.fromHex("#7f849c"),
+
+			LabelBackground = Color3.fromHex("#000000"),
+			LabelBackgroundTransparency = 0.83,
+
+			PanelBackground = Color3.fromHex("#cdd6f4"),
+			PanelBackgroundTransparency = 0.95,
+
+			ElementBackground = Color3.fromHex("#313244"),
+			ElementBackgroundTransparency = 0,
+		},
+
+		Nord = {
+			Name = "Nord",
+
+			Accent = Color3.fromHex("#333d4d"),
+			Dialog = Color3.fromHex("#3b4252"),
+			Text = Color3.fromHex("#eceff4"),
+			Placeholder = Color3.fromHex("#8f9db3"),
+			Background = Color3.fromHex("#2e3440"),
+			Button = Color3.fromHex("#434c5e"),
+			Icon = Color3.fromHex("#9aa8bd"),
+
+			Toggle = Color3.fromHex("#a3be8c"),
+			Slider = Color3.fromHex("#88c0d0"),
+			Checkbox = Color3.fromHex("#81a1c1"),
+			Primary = Color3.fromHex("#88c0d0"),
+			SliderIcon = Color3.fromHex("#81a1c1"),
+
+			LabelBackground = Color3.fromHex("#000000"),
+			LabelBackgroundTransparency = 0.83,
+
+			PanelBackground = Color3.fromHex("#eceff4"),
+			PanelBackgroundTransparency = 0.95,
+
+			ElementBackground = Color3.fromHex("#3b4252"),
+			ElementBackgroundTransparency = 0,
+		},
+
+		RosePine = {
+			Name = "Rosé Pine",
+
+			Accent = Color3.fromHex("#1f1d2e"),
+			Dialog = Color3.fromHex("#1f1d2e"),
+			Text = Color3.fromHex("#e0def4"),
+			Placeholder = Color3.fromHex("#908caa"),
+			Background = Color3.fromHex("#191724"),
+			Button = Color3.fromHex("#403d52"),
+			Icon = Color3.fromHex("#908caa"),
+
+			Toggle = Color3.fromHex("#9ccfd8"),
+			Slider = Color3.fromHex("#c4a7e7"),
+			Checkbox = Color3.fromHex("#ebbcba"),
+			Primary = Color3.fromHex("#c4a7e7"),
+			SliderIcon = Color3.fromHex("#6e6a86"),
+
+			LabelBackground = Color3.fromHex("#000000"),
+			LabelBackgroundTransparency = 0.83,
+
+			PanelBackground = Color3.fromHex("#e0def4"),
+			PanelBackgroundTransparency = 0.95,
+
+			ElementBackground = Color3.fromHex("#26233a"),
+			ElementBackgroundTransparency = 0,
+		},
 	}
 end
