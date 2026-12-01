@@ -352,9 +352,12 @@ function WindUI:CreateWindow(Config)
 		if Config.KeySystem.KeyValidator then
 			if Config.KeySystem.SaveKey and isfile(keyPath) then
 				local savedKey = readfile(keyPath)
-				local isValid = Config.KeySystem.KeyValidator(savedKey)
+				local isValid = false
+				local okValidator = pcall(function()
+					isValid = Config.KeySystem.KeyValidator(savedKey)
+				end)
 
-				if isValid then
+				if okValidator and isValid then
 					CanLoadWindow = true
 				else
 					loadKeysystem()
@@ -385,15 +388,17 @@ function WindUI:CreateWindow(Config)
 					local serviceData = WindUI.Services[i.Type]
 					if serviceData then
 						local args = {}
-						for _, argName in next, serviceData.Args do
-							table.insert(args, i[argName])
+						for index, argName in ipairs(serviceData.Args) do
+							args[index] = i[argName]
 						end
 
-						local service = serviceData.New(table.unpack(args))
-						local success = service.Verify(fileKey)
-						if success then
-							isSuccess = true
-							break
+						local okService, service = pcall(serviceData.New, table.unpack(args))
+						if okService and service and service.Verify then
+							local okVerify, success = pcall(service.Verify, fileKey)
+							if okVerify and success then
+								isSuccess = true
+								break
+							end
 						end
 					end
 				end

@@ -3,6 +3,7 @@ return {
 		Paragraph = require("./Paragraph"),
 		Button = require("./Button"),
 		Toggle = require("./Toggle"),
+		Notice = require("./Notice"),
 		Slider = require("./Slider"),
 		ProgressBar = require("./ProgressBar"),
 		Keybind = require("./Keybind"),
@@ -28,7 +29,10 @@ return {
 				config.ParentType = tbl.__type
 				config.ParentTable = tbl
 				config.Index = #tbl.Elements + 1
-				config.GlobalIndex = #Window.AllElements + 1
+				-- Monotonic global index; never reused even when elements are
+				-- destroyed (table length is unreliable with nil holes).
+				Window.AllElementsCount = (Window.AllElementsCount or 0) + 1
+				config.GlobalIndex = Window.AllElementsCount
 				config.Parent = Container
 				config.Window = Window
 				config.WindUI = WindUI
@@ -98,17 +102,46 @@ return {
 					function content:Destroy()
 						frame:Destroy()
 
-						table.remove(Window.AllElements, config.GlobalIndex)
-						table.remove(tbl.Elements, config.Index)
-						table.remove(Tab.Elements, config.Index)
+						-- Remove by identity, not by remembered index: indices
+						-- shift whenever another element is removed first.
+						local function RemoveByIdentity(list)
+							if not list then
+								return
+							end
+							for i = #list, 1, -1 do
+								if list[i] == content then
+									table.remove(list, i)
+									return
+								end
+							end
+						end
+
+						if Window.AllElements and config.GlobalIndex then
+							Window.AllElements[config.GlobalIndex] = nil
+						end
+
+						-- tbl.Elements and Tab.Elements can be the SAME table
+						-- (elements directly inside a tab); dedupe.
+						RemoveByIdentity(tbl.Elements)
+						if Tab and Tab ~= tbl then
+							RemoveByIdentity(Tab.Elements)
+						end
 						tbl:UpdateAllElementShapes(tbl)
 					end
 				end
 
-				Window.AllElements[config.Index] = content
+				Window.AllElements[config.GlobalIndex] = content
+
 				tbl.Elements[config.Index] = content
 				if Tab then
-					Tab.Elements[config.Index] = content
+					-- Appended per-tab registry. Elements nested inside Groups,
+					-- HStacks and VStacks used to be written at their *parent
+					-- local* index here, silently overwriting other elements.
+					if Tab == tbl then
+						Tab.Elements[config.Index] = content
+					else
+						Tab.Elements[#Tab.Elements + 1] = content
+					end
 				end
 
 				if Window.NewElements then

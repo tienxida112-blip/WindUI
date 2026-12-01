@@ -136,6 +136,64 @@ function Creator.Init(WindUITable)
 	DynamicShapeModule:Init(Creator)
 end
 
+-- Weak-keyed set of instances that already have an auto-cleanup handler.
+-- This lets Creator drop destroyed instances from its registries so theme
+-- switches, font updates and localization passes stay O(live objects)
+-- instead of growing forever.
+local AutoCleanup = setmetatable({}, { __mode = "k" })
+
+local function RemoveFromArray(list, predicate)
+	for i = #list, 1, -1 do
+		if predicate(list[i]) then
+			table.remove(list, i)
+		end
+	end
+end
+
+function Creator._CleanupObject(Object)
+	if Creator.Objects[Object] then
+		Creator.Objects[Object] = nil
+	end
+
+	RemoveFromArray(Creator.FontObjects, function(fontObject)
+		return fontObject == Object
+	end)
+
+	RemoveFromArray(Creator.LocalizationObjects, function(data)
+		return typeof(data) == "table" and data.Object == Object
+	end)
+end
+
+function Creator._WatchObject(Object)
+	if not Object or AutoCleanup[Object] then
+		return Object
+	end
+
+	-- `Instance.Destroying` is available on modern Roblox clients; guard it
+	-- for older executor environments where it may be missing.
+	local ok, signal = pcall(function()
+		return Object.Destroying
+	end)
+	if not ok or signal == nil then
+		return Object
+	end
+
+	AutoCleanup[Object] = true
+
+	local watchOk = pcall(function()
+		signal:Connect(function()
+			Creator._CleanupObject(Object)
+			AutoCleanup[Object] = nil
+		end)
+	end)
+
+	if not watchOk then
+		AutoCleanup[Object] = nil
+	end
+
+	return Object
+end
+
 function Creator.AddSignal(Signal, Function)
 	local conn = Signal:Connect(Function)
 	table.insert(Creator.Signals, conn)
@@ -143,9 +201,21 @@ function Creator.AddSignal(Signal, Function)
 end
 
 function Creator.DisconnectAll()
-	for idx, signal in next, Creator.Signals do
-		local Connection = table.remove(Creator.Signals, idx)
-		Connection:Disconnect()
+	-- Disconnect everything, then reset the list. Iterating with `next`
+	-- while mutating the array skipped connections and leaked signals.
+	local Signals = Creator.Signals
+	for index = #Signals, 1, -1 do
+		local connection = Signals[index]
+		Signals[index] = nil
+
+		if connection then
+			local ok, disconnect = pcall(function()
+				return connection.Disconnect
+			end)
+			if ok and disconnect then
+				pcall(disconnect, connection)
+			end
+		end
 	end
 end
 
@@ -224,6 +294,7 @@ end
 
 function Creator.AddFontObject(Object)
 	table.insert(Creator.FontObjects, Object)
+	Creator._WatchObject(Object)
 	Creator.UpdateFont(Creator.Font)
 end
 
@@ -318,6 +389,8 @@ function Creator.AddThemeObject(Object, Properties, skipUpdate)
 		Creator.Objects[Object] = { Object = Object, Properties = Properties }
 	end
 
+	Creator._WatchObject(Object)
+
 	if not skipUpdate then
 		Creator.UpdateTheme(Object, false)
 	end
@@ -339,68 +412,72 @@ end
 
 function Creator.UpdateTheme(TargetObject, isTween, isTweenTarget, Duration, EasingStyle, EasingDirection)
 	local function ApplyTheme(objData)
-		for Property, ColorKey in pairs(objData.Properties or {}) do
-			local value = Creator.GetThemeProperty(ColorKey, Creator.Theme)
-			if value ~= nil then
-				if typeof(value) == "Color3" then
+		-- A destroyed instance must never abort the whole theme pass (or error
+		-- out of the function), so theme application is guarded per object.
+		pcall(function()
+			for Property, ColorKey in pairs(objData.Properties or {}) do
+				local value = Creator.GetThemeProperty(ColorKey, Creator.Theme)
+				if value ~= nil then
+					if typeof(value) == "Color3" then
+						local gradient = objData.Object:FindFirstChild("LibraryGradient")
+						if gradient then
+							gradient:Destroy()
+						end
+
+						if isTweenTarget then
+							Creator.Tween(
+								objData.Object,
+								Duration or 0.2,
+								{ [Property] = value },
+								EasingStyle or Enum.EasingStyle.Quint,
+								EasingDirection or Enum.EasingDirection.Out
+							):Play()
+						elseif isTween then
+							Creator.Tween(objData.Object, 0.08, { [Property] = value }):Play()
+						else
+							objData.Object[Property] = value
+						end
+					elseif typeof(value) == "table" and value.Color and value.Transparency then
+						objData.Object[Property] = Color3.new(1, 1, 1)
+
+						local gradient = objData.Object:FindFirstChild("LibraryGradient")
+						if not gradient then
+							gradient = Instance.new("UIGradient")
+							gradient.Name = "LibraryGradient"
+							gradient.Parent = objData.Object
+						end
+
+						gradient.Color = value.Color
+						gradient.Transparency = value.Transparency
+
+						for prop, propValue in pairs(value) do
+							if prop ~= "Color" and prop ~= "Transparency" and gradient[prop] ~= nil then
+								gradient[prop] = propValue
+							end
+						end
+					elseif typeof(value) == "number" then
+						if isTweenTarget then
+							Creator.Tween(
+								objData.Object,
+								Duration or 0.2,
+								{ [Property] = value },
+								EasingStyle or Enum.EasingStyle.Quint,
+								EasingDirection or Enum.EasingDirection.Out
+							):Play()
+						elseif isTween then
+							Creator.Tween(objData.Object, 0.08, { [Property] = value }):Play()
+						else
+							objData.Object[Property] = value
+						end
+					end
+				else
 					local gradient = objData.Object:FindFirstChild("LibraryGradient")
 					if gradient then
 						gradient:Destroy()
 					end
-
-					if isTweenTarget then
-						Creator.Tween(
-							objData.Object,
-							Duration or 0.2,
-							{ [Property] = value },
-							EasingStyle or Enum.EasingStyle.Quint,
-							EasingDirection or Enum.EasingDirection.Out
-						):Play()
-					elseif isTween then
-						Creator.Tween(objData.Object, 0.08, { [Property] = value }):Play()
-					else
-						objData.Object[Property] = value
-					end
-				elseif typeof(value) == "table" and value.Color and value.Transparency then
-					objData.Object[Property] = Color3.new(1, 1, 1)
-
-					local gradient = objData.Object:FindFirstChild("LibraryGradient")
-					if not gradient then
-						gradient = Instance.new("UIGradient")
-						gradient.Name = "LibraryGradient"
-						gradient.Parent = objData.Object
-					end
-
-					gradient.Color = value.Color
-					gradient.Transparency = value.Transparency
-
-					for prop, propValue in pairs(value) do
-						if prop ~= "Color" and prop ~= "Transparency" and gradient[prop] ~= nil then
-							gradient[prop] = propValue
-						end
-					end
-				elseif typeof(value) == "number" then
-					if isTweenTarget then
-						Creator.Tween(
-							objData.Object,
-							Duration or 0.2,
-							{ [Property] = value },
-							EasingStyle or Enum.EasingStyle.Quint,
-							EasingDirection or Enum.EasingDirection.Out
-						):Play()
-					elseif isTween then
-						Creator.Tween(objData.Object, 0.08, { [Property] = value }):Play()
-					else
-						objData.Object[Property] = value
-					end
-				end
-			else
-				local gradient = objData.Object:FindFirstChild("LibraryGradient")
-				if gradient then
-					gradient:Destroy()
 				end
 			end
-		end
+		end)
 	end
 
 	if TargetObject then
@@ -451,7 +528,7 @@ function Creator:ChangeTranslationKey(object, newKey)
 	if Creator.Localization and Creator.Localization.Enabled then
 		local ParsedKey = string.match(newKey, "^" .. Creator.Localization.Prefix .. "(.+)")
 		if ParsedKey then
-			for i, data in ipairs(Creator.LocalizationObjects) do
+			for i, data in pairs(Creator.LocalizationObjects) do
 				if data.Object == object then
 					data.TranslationId = ParsedKey
 					Creator.SetLangForObject(i)
@@ -463,6 +540,7 @@ function Creator:ChangeTranslationKey(object, newKey)
 				TranslationId = ParsedKey,
 				Object = object,
 			})
+			Creator._WatchObject(object)
 			Creator.SetLangForObject(#Creator.LocalizationObjects)
 		end
 	end
@@ -473,12 +551,12 @@ function Creator.UpdateLang(newLang)
 		Creator.Language = newLang
 	end
 
-	for i = 1, #Creator.LocalizationObjects do
+	for i = #Creator.LocalizationObjects, 1, -1 do
 		local data = Creator.LocalizationObjects[i]
-		if data.Object and data.Object.Parent ~= nil then
+		if data and data.Object and data.Object.Parent ~= nil then
 			Creator.SetLangForObject(i)
 		else
-			Creator.LocalizationObjects[i] = nil
+			table.remove(Creator.LocalizationObjects, i)
 		end
 	end
 end
@@ -522,6 +600,7 @@ function Creator.New(Name, Properties, Children)
 			if TranslationId then
 				local currentId = #Creator.LocalizationObjects + 1
 				Creator.LocalizationObjects[currentId] = { TranslationId = TranslationId, Object = Object }
+				Creator._WatchObject(Object)
 
 				Creator.SetLangForObject(currentId)
 			end
@@ -627,6 +706,43 @@ function Creator.SetDraggable(can)
 	Creator.CanDraggable = can
 end
 
+-- Clamp a frame position so it stays reachable on screen. `parentAbs` is the
+-- absolute size of the frame's parent (a ScreenGui for WindUI), and the math
+-- is anchor-aware so it works for any AnchorPoint value.
+local function ClampPositionToViewport(frame, parentAbs, xScale, xOffset, yScale, yOffset, margin)
+	margin = margin or 0
+
+	local size = frame.AbsoluteSize
+	if size.X <= 0 or size.Y <= 0 or parentAbs.X <= 0 or parentAbs.Y <= 0 then
+		return UDim2.new(xScale, xOffset, yScale, yOffset)
+	end
+
+	local anchor = frame.AnchorPoint
+
+	-- Center (absolute, in parent space) the candidate position implies.
+	local centerX = parentAbs.X * xScale + xOffset
+	local centerY = parentAbs.Y * yScale + yOffset
+
+	local minX = size.X * anchor.X + margin
+	local maxX = parentAbs.X - size.X * (1 - anchor.X) - margin
+	local minY = size.Y * anchor.Y + margin
+	local maxY = parentAbs.Y - size.Y * (1 - anchor.Y) - margin
+
+	-- If the frame is bigger than the parent, keep it centered on the axis.
+	if minX > maxX then
+		centerX = (minX + maxX) / 2
+	else
+		centerX = math.clamp(centerX, minX, maxX)
+	end
+	if minY > maxY then
+		centerY = (minY + maxY) / 2
+	else
+		centerY = math.clamp(centerY, minY, maxY)
+	end
+
+	return UDim2.new(xScale, centerX - parentAbs.X * xScale, yScale, centerY - parentAbs.Y * yScale)
+end
+
 function Creator.Drag(mainFrame, dragFrames, ondrag)
 	local CurInput = WindUI.GenerateGUID()
 
@@ -637,10 +753,35 @@ function Creator.Drag(mainFrame, dragFrames, ondrag)
 
 	local DragModule = {
 		CanDraggable = true,
+		-- Keep the dragged frame inside the viewport; prevents windows and
+		-- buttons being lost off-screen on small or mobile screens.
+		ClampToViewport = true,
+		ClampMargin = 0,
 	}
 
 	if not dragFrames or typeof(dragFrames) ~= "table" then
 		dragFrames = { mainFrame }
+	end
+
+	-- Reads the parent absolute size when available. ScreenGuis that are not
+	-- laid out yet (or sized 0) cause clamping to be skipped safely.
+	local function getParentAbs()
+		local parent = mainFrame.Parent
+		if parent then
+			local ok, abs = pcall(function()
+				return parent.AbsoluteSize
+			end)
+			if ok and abs then
+				return abs
+			end
+		end
+
+		local camera = workspace.CurrentCamera
+		if camera then
+			return camera.ViewportSize
+		end
+
+		return nil
 	end
 
 	local function update(input)
@@ -649,14 +790,31 @@ function Creator.Drag(mainFrame, dragFrames, ondrag)
 		end
 
 		local delta = input.Position - dragStart
-		Creator.Tween(mainFrame, 0.02, {
-			Position = UDim2.new(
-				startPos.X.Scale,
-				startPos.X.Offset + delta.X,
-				startPos.Y.Scale,
-				startPos.Y.Offset + delta.Y
-			),
-		}):Play()
+
+		local offsetX = startPos.X.Offset + delta.X
+		local offsetY = startPos.Y.Offset + delta.Y
+
+		if DragModule.ClampToViewport then
+			local parentAbs = getParentAbs()
+			if parentAbs then
+				local clamped = ClampPositionToViewport(
+					mainFrame,
+					parentAbs,
+					startPos.X.Scale,
+					offsetX,
+					startPos.Y.Scale,
+					offsetY,
+					DragModule.ClampMargin
+				)
+
+				-- Direct 1:1 positioning avoids creating a brand-new Tween
+				-- every single input frame while dragging.
+				mainFrame.Position = clamped
+				return
+			end
+		end
+
+		mainFrame.Position = UDim2.new(startPos.X.Scale, offsetX, startPos.Y.Scale, offsetY)
 	end
 
 	for _, dragFrame in pairs(dragFrames) do

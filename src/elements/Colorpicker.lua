@@ -817,7 +817,7 @@ function Element:New(Config)
 		Position = UDim2.new(1, 0, 0, 0),
 		ZIndex = 2,
 	}, {
-		Creator.NewRoundFrame(Element.UICorner, "SquircleGlass", {
+		Creator.NewRoundFrame(Element.UICorner, "SquircleOutline", {
 			Size = UDim2.new(1, 0, 1, 0),
 			ThemeTag = {
 				ImageColor3 = "Outline",

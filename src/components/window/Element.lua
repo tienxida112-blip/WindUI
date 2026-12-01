@@ -423,16 +423,12 @@ return function(Config)
 	local Main, MainTable = NewRoundFrame(Element.UICorner, "Squircle", {
 		Size = UDim2.new(1, 0, 0, 0),
 		AutomaticSize = "Y",
-		ImageTransparency = Element.Color and 0.05 or (not Config.Window.NewElements and 0.93 or nil),
-		--Text = "",
-		--TextTransparency = 1,
-		--AutoButtonColor = false,
+		ImageTransparency = Element.Color and 0.05 or 0.93,
 		Parent = Config.Parent,
 		ThemeTag = {
-			ImageColor3 = not Element.Color and (Config.Window.NewElements and "ElementBackground" or "Text") or nil,
-			ImageTransparency = not Element.Color
-					and (Config.Window.NewElements and "ElementBackgroundTransparency" or nil)
-				or nil,
+			-- Always use the classic translucent element background, even with
+			-- NewElements enabled (NewElements only affects spacing/shapes now).
+			ImageColor3 = not Element.Color and "Text" or nil,
 		},
 		ImageColor3 = Element.Color and (typeof(Element.Color) == "string" and Color3.fromHex(
 			Creator.Colors[Element.Color]
@@ -454,24 +450,32 @@ return function(Config)
 	if Element.Hover then
 		Creator.AddSignal(Main.MouseEnter, function()
 			if CanHover then
+				Hovering = true
 				--Tween(Main, 0.12, { ImageTransparency = Element.Color and 0.15 or 0.9 }):Play()
 				Tween(Hover, 0.12, { ImageTransparency = 0.9 }):Play()
 				Tween(HoverOutline, 0.12, { ImageTransparency = 0.8 }):Play()
-				Creator.AddSignal(Main.MouseMoved, function(x, y)
-					Hover.HoverGradient.Offset =
-						Vector2.new(((x - Main.AbsolutePosition.X) / Main.AbsoluteSize.X) - 0.5, 0)
-					HoverOutline.HoverGradient.Offset =
-						Vector2.new(((x - Main.AbsolutePosition.X) / Main.AbsoluteSize.X) - 0.5, 0)
-				end)
 			end
 		end)
-		Creator.AddSignal(Main.InputEnded, function()
+		-- NOTE: connected exactly once per element. Previously this connection
+		-- was created inside the MouseEnter handler, leaking one extra
+		-- connection per hover and making hover updates progressively heavier.
+		Creator.AddSignal(Main.MouseMoved, function(x, y)
+			if CanHover and Hovering then
+				Hover.HoverGradient.Offset = Vector2.new(((x - Main.AbsolutePosition.X) / Main.AbsoluteSize.X) - 0.5, 0)
+				HoverOutline.HoverGradient.Offset =
+					Vector2.new(((x - Main.AbsolutePosition.X) / Main.AbsoluteSize.X) - 0.5, 0)
+			end
+		end)
+		local function ClearHover()
+			Hovering = false
 			if CanHover then
 				--Tween(Main, 0.12, { ImageTransparency = Element.Color and 0.05 or 0.93 }):Play()
 				Tween(Hover, 0.12, { ImageTransparency = 1 }):Play()
 				Tween(HoverOutline, 0.12, { ImageTransparency = 1 }):Play()
 			end
-		end)
+		end
+		Creator.AddSignal(Main.InputEnded, ClearHover)
+		Creator.AddSignal(Main.MouseLeave, ClearHover)
 	end
 
 	function Element:SetTitle(text)
