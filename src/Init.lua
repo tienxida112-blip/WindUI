@@ -1,9 +1,9 @@
 local WindUI = {
 	Window = nil,
 	Theme = nil,
-	Creator = require("./modules/Creator"),
-	LocalizationModule = require("./modules/Localization"),
-	NotificationModule = require("./components/Notification"),
+	Creator = require("./core/Creator"),
+	LocalizationModule = require("./core/Localization"),
+	NotificationModule = require("./components/notification"),
 	Themes = nil,
 	Transparent = false,
 
@@ -81,7 +81,7 @@ if Package then
 	WindUI.Version = Package.version
 end
 
-local KeySystem = require("./components/KeySystem")
+local KeySystem = require("./components/keysystem")
 
 local Creator = WindUI.Creator
 
@@ -90,7 +90,7 @@ local New = Creator.New
 --local Tween = Creator.Tween
 --local ServicesModule = WindUI.Services
 
-local Acrylic = require("./utils/Acrylic/Init")
+local Acrylic = require("./utils/acrylic/Init")
 
 local ProtectGui = protectgui or (syn and syn.protect_gui) or function() end
 

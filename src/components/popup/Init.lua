@@ -1,6 +1,6 @@
 local PopupModule = {}
 
-local Creator = require("../../modules/Creator")
+local Creator = require("../../core/Creator")
 local New = Creator.New
 local Tween = Creator.Tween
 

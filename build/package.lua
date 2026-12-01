@@ -3,7 +3,7 @@
 return [[
 {
     "name": "windui",
-    "version": "1.6.66",
+    "version": "1.7.0",
     "main": "./dist/main.lua",
     "repository": "https://github.com/Footagesus/WindUI",
     "discord": "https://discord.gg/ftgs-development-hub-1300692552005189632",
@@ -16,8 +16,7 @@ return [[
         "live": "python3 -m http.server 8642",
         "watch": "chokidar . -i 'node_modules' -i 'dist' -i 'build' -c 'npm run dev --'",
         "live-build": "concurrently \"npm run live\" \"npm run watch --\"",
-        "example-live-build": "INPUT_FILE=main_example.lua npm run live-build",
-        "updater": "python3 updater/main.py"
+        "example-live-build": "INPUT_FILE=examples/demo.client.lua npm run live-build"
     },
     "keywords": [
         "ui-library",

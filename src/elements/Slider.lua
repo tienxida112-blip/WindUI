@@ -5,7 +5,7 @@ end)
 local UserInputService = cloneref(game:GetService("UserInputService"))
 local RunService = cloneref(game:GetService("RunService"))
 
-local Creator = require("../modules/Creator")
+local Creator = require("../core/Creator")
 local New = Creator.New
 local Tween = Creator.Tween
 

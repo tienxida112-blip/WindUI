@@ -30,7 +30,7 @@
    - [Group / HStack / VStack](#group--hstack--vstack)
    - [Divider](#divider)
    - [Space](#space)
-   - [Video (unavailable)](#video-unavailable)
+   - [Video (removed)](#video-removed)
 6. [Common element arguments](#common-element-arguments)
 7. [Flags & the config system](#flags--the-config-system)
 8. [KeySystem](#keysystem)
@@ -661,9 +661,9 @@ Tab:Space({ Columns = 2 })   -- 2 * 7 px of space
 
 ---
 
-### Video (unavailable)
+### Video (removed)
 
-`src/elements/Video.lua` exists but the element is **not registered** — the `Video` entry is commented out in `src/elements/Init.lua`. Calling `Tab:Video(...)` will error with "attempt to call a nil value". Use an `Image` with an asset id or a `Viewport` instead.
+The `Video` element was removed — it was never registered (the `Video` entry was commented out in `src/elements/Init.lua` and the file has been deleted). Calling `Tab:Video(...)` will error with "attempt to call a nil value". Use an `Image` with an asset id or a `Viewport` instead.
 
 ---
 
@@ -980,7 +980,7 @@ Buttons use the same button variants as everywhere else (`Primary`, `Secondary`,
 WindUI:ToggleAcrylic(bool)    -- enable/disable the acrylic backdrop at runtime
 WindUI:GetWindowSize()        -- current window size
 WindUI:Gradient(stops, props) -- ColorSequence/gradient helper for theme authors
-WindUI:Localization(config)   -- enable/override translations (see src/modules/Localization.lua)
+WindUI:Localization(config)   -- enable/override translations (see src/core/Localization.lua)
 WindUI:SetLanguage("en")      -- switch localization language
 WindUI:SetFont(rbxFontId)     -- change the UI font
 WindUI:SetNotificationLower(n)-- offset notifications from the bottom
@@ -1022,7 +1022,7 @@ Liquid glass is now limited to **chrome and borders**; element internals render 
 
 **Why is my `Theme = "Catppuccin Mocha"` not applied?** `Theme` takes the internal **key**, not the display name: use `"CatppuccinMocha"`, `"MonokaiPro"`, `"CottonCandy"`, etc.
 
-**`Tab:Video(...)` errors with a nil call.** The Video element is disabled in this build (registration is commented out). See [Video (unavailable)](#video-unavailable).
+**`Tab:Video(...)` errors with a nil call.** The Video element was removed (never registered). Use an `Image` with an asset id or a `Viewport` instead.
 
 **Config flags don't save.** The config system needs executor file functions and `Window.Folder` (auto-created from `Title` when omitted). In Studio it is disabled with a warning. Only `Toggle`, `Dropdown`, `Input`, `Keybind`, `Slider` and `Colorpicker` have save/load parsers.
 

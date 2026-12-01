@@ -7,7 +7,7 @@ local Players = game:GetService("Players")
 local UserInputService = cloneref(game:GetService("UserInputService"))
 local Mouse = Players.LocalPlayer:GetMouse()
 
-local Creator = require("../../modules/Creator")
+local Creator = require("../../core/Creator")
 local New = Creator.New
 
 local CreateToolTip = require("../ui/Tooltip").New

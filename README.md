@@ -47,7 +47,7 @@ This is the actively maintained fork of [Footagesus/WindUI](https://github.com/F
 - New key services: **KeyAuth** (init + license check, HWID) and **generic** (wrap any provider with plain functions) — plus runtime service registration via `WindUI.Services`
 - Liquid glass now stays on chrome/borders (buttons, tags, field borders, tab borders); element internals (toggle/slider knobs, checkbox, dropdown highlight, colorpicker swatch) are flat
 - `NewElements` is enabled by default and no longer changes element backgrounds
-- Full documentation: [`docs.md`](docs.md)
+- Full documentation: [`docs/docs.md`](docs/docs.md)
 
 ### Quick start
 
@@ -104,7 +104,7 @@ local Window = WindUI:CreateWindow({
 - [Discord Server](https://discord.gg/ftgs-development-hub-1300692552005189632)
 - [Documentation](https://footagesus.github.io/treehub-web/docs/windui)
 - [Installation](https://footagesus.github.io/WindUI-Docs/docs/installation)
-- [Example](/main_example.lua) (wip)
+- [Example](/examples/demo.client.lua)
     ```luau
-    loadstring(game:HttpGet('https://raw.githubusercontent.com/Footagesus/WindUI/refs/heads/main/main_example.lua'))()
+    loadstring(game:HttpGet('https://raw.githubusercontent.com/tienxida112-blip/WindUI/main/examples/demo.client.lua'))()
     ```

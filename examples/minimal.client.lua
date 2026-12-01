@@ -12,7 +12,7 @@ local WindUI
 
 do
 	local ok, result = pcall(function()
-		return require("./src/Init")
+		return require("../src/Init")
 	end)
 
 	if ok then
@@ -22,7 +22,7 @@ do
 			WindUI = require(ReplicatedStorage:WaitForChild("WindUI"):WaitForChild("Init"))
 		else
 			WindUI =
-				loadstring(game:HttpGet("https://raw.githubusercontent.com/Footagesus/WindUI/main/dist/main.lua"))()
+				loadstring(game:HttpGet("https://raw.githubusercontent.com/tienxida112-blip/WindUI/main/dist/main.lua"))()
 		end
 	end
 end

@@ -5,7 +5,7 @@ local cloneref = cloneref or clonereference or function(i)
 end
 local UserInputService = cloneref(game:GetService("UserInputService"))
 
-local Creator = require("../../modules/Creator")
+local Creator = require("../../core/Creator")
 local New = Creator.New
 
 function ScrollSlider.New(ScrollingFrame, Parent, Window, Thickness, WindUI)

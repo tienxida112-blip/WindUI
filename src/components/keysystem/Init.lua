@@ -1,18 +1,18 @@
 local KeySystem = {}
 
-local Creator = require("../modules/Creator")
+local Creator = require("../../core/Creator")
 local New = Creator.New
 local Tween = Creator.Tween
 
-local CreateButton = require("./ui/Button").New
-local CreateInput = require("./ui/Input").New
+local CreateButton = require("../ui/Button").New
+local CreateInput = require("../ui/Input").New
 
 local STATUS_INFO = Color3.fromRGB(255, 255, 255)
 local STATUS_SUCCESS = Color3.fromRGB(134, 239, 172)
 local STATUS_ERROR = Color3.fromRGB(252, 165, 165)
 
 function KeySystem.new(Config, Filename, func, keyValidator)
-	local KeyDialogInit = require("./window/Dialog")
+	local KeyDialogInit = require("../window/Dialog")
 	local KeyDialog =
 		KeyDialogInit.Create(true, "Popup", Config.Window, Config.WindUI, Config.WindUI.ScreenGui.KeySystem)
 

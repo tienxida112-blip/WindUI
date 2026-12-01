@@ -2,7 +2,6 @@
     "name": "WindUI",
     "tree": {
         "$className": "DataModel",
-
         "ReplicatedStorage": {
             "WindUI": {
                 "$path": "src/"
@@ -13,14 +12,14 @@
         },
         "ServerScriptService": {
             "$className": "ServerScriptService",
-            "$path": "src/server/"
+            "$path": "server/"
         },
         "StarterPlayer": {
             "$className": "StarterPlayer",
             "StarterPlayerScripts": {
                 "$className": "StarterPlayerScripts",
                 "main": {
-                    "$path": "main.client.lua"
+                    "$path": "examples/demo.client.lua"
                 }
             }
         }
